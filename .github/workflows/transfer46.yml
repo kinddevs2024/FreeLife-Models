@@ -1,0 +1,17 @@
+name: Transfer46
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  transfer:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        batch: [36,37,38,39,40,41,42,43,44,45,46]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python transfer46.py ${{ matrix.batch }}
+        env:
+          GH_TOKEN: ${{ github.token }}
