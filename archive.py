@@ -4,7 +4,7 @@ def get(url,path):
 base='https://huggingface.co/datasets/allenai/objaverse/resolve/main/'
 get(base+'object-paths.json.gz','paths.gz')
 paths=json.load(gzip.open('paths.gz'))
-items=[x for x in json.load(open('catalog.json')) if x['license'].startswith('CC') and x['id'] in paths]
+items=[x for x in json.load(open('catalog.json')) if not x.get('glb') and x['license'].startswith('CC') and x['id'] in paths]
 print('Available',len(items),flush=True)
 def archive(x):
  i=x['id'];p=i+'.glb'
@@ -18,7 +18,7 @@ def archive(x):
   return p
  except Exception as e:print(i,e,flush=True)
 for k in range(0,len(items),50):
- tag='glb-'+str(k//50+1)
+ tag='glb-'+str(int(os.environ['GITHUB_RUN_ID'])*100+k//50)
  if sp.run(['gh','release','view',tag],stdout=sp.DEVNULL).returncode:sp.run(['gh','release','create',tag,'--notes','Objaverse GLB · Original attribution and licenses in catalog.json and embedded in each file.'],check=True)
  with cf.ThreadPoolExecutor(4) as pool: files=list(filter(None,pool.map(archive,items[k:k+50])))
  if files:sp.run(['gh','release','upload',tag,'--clobber',*files],check=True)
